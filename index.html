@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14231d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Expenses">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>My Expense Tracker</title>
+<style>
+:root{--bg:#f4f6f4;--card:#fff;--ink:#17231d;--muted:#6b776f;--line:#e4e9e5;--green:#16834b;--red:#c44545;--dark:#14231d;--soft:#eaf4ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--dark);color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+.wrap{max-width:780px;margin:auto;padding:0 15px 30px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-weight:750;font-size:19px}.tag{font-size:11px;color:#c6d7cb;border:1px solid #52645a;border-radius:20px;padding:5px 9px}
+.monthrow{display:flex;align-items:center;justify-content:space-between;margin-top:22px;color:#d8e5dc;font-size:13px}input,select,button{font:inherit}input[type=month]{background:#26382e;color:white;border:1px solid #506257;border-radius:9px;padding:8px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.metric{background:#26382e;border:1px solid #3b4d42;border-radius:15px;padding:14px}.metric small{color:#c5d4ca;display:block;font-size:12px}.metric strong{display:block;font-size:20px;margin-top:7px;overflow-wrap:anywhere}.metric.balance{grid-column:1/-1;background:#e9f4ec;color:#173d27;border:0}.metric.balance small{color:#55715e}
+main{padding-top:17px}.section{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #14231d08}h2{font-size:16px;margin:0 0 13px}
+.tabs{display:flex;background:#edf1ed;padding:4px;border-radius:11px;gap:4px;margin-bottom:13px}.tabs button{flex:1;border:0;background:transparent;padding:9px 5px;border-radius:8px;color:#5d6a61;font-size:13px}.tabs button.active{background:white;color:var(--ink);font-weight:700;box-shadow:0 1px 4px #0001}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input:not([type=month]),select{width:100%;padding:11px 12px;border:1px solid #dce3dd;border-radius:10px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus{border-color:#6ba783;box-shadow:0 0 0 3px #16834b14}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.primary{width:100%;border:0;border-radius:11px;background:var(--green);color:white;font-weight:700;padding:12px;margin-top:14px}.secondary{border:1px solid var(--line);background:white;color:var(--ink);border-radius:10px;padding:9px 11px;font-size:12px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.toolbar h2{margin:0}.muted{color:var(--muted);font-size:12px}
+.tx{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #edf0ed}.tx:last-child{border-bottom:0}.dot{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:#eef3ef;font-size:17px;flex:none}.txmain{min-width:0;flex:1}.txmain b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.txmain small{color:var(--muted);font-size:11px}.amount{font-weight:700;font-size:13px;white-space:nowrap}.income{color:var(--green)}.expense{color:var(--red)}
+.barrow{margin:12px 0}.barhead{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}.track{height:8px;background:#edf1ed;border-radius:10px;overflow:hidden}.fill{height:100%;background:#4b9b69;border-radius:10px}
+.empty{text-align:center;color:var(--muted);padding:20px 8px;font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.danger{color:var(--red)}.hidden{display:none!important}
+.account{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #edf0ed;gap:8px}.account:last-child{border-bottom:0}.account b{display:block;font-size:14px}.account small{color:var(--muted);font-size:11px}
+footer{text-align:center;color:#849087;font-size:11px;padding:10px 15px 24px;line-height:1.5}
+#lockScreen{position:fixed;inset:0;background:#14231d;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px}#lockCard{width:100%;max-width:420px;background:white;border-radius:22px;padding:23px}#lockCard h1{font-size:22px;margin:0 0 6px}#lockCard p{color:var(--muted);font-size:13px;line-height:1.5}#lockCard .primary{margin-top:16px}#lockMsg{color:var(--red);font-size:12px;min-height:18px;margin-top:8px}
+@media(min-width:650px){.cards{grid-template-columns:1fr 1fr 1fr}.metric.balance{grid-column:auto}.layout{display:grid;grid-template-columns:1fr 1fr;gap:13px}.section{margin-bottom:0}.full{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div id="lockScreen">
+ <div id="lockCard">
+  <div style="font-size:28px;margin-bottom:12px">🔐</div>
+  <h1 id="lockTitle">Welcome to your private tracker</h1>
+  <p id="lockDesc">Create a password and a 6-digit PIN. Your finance records will be encrypted and stored on this device.</p>
+  <div id="setupFields">
+   <label for="newPassword">Create password</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+   <label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter password again">
+   <label for="newPin">Create 6-digit PIN</label><input id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="6 digits">
+   <label for="confirmPin">Confirm PIN</label><input id="confirmPin" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN again">
+  </div>
+  <div id="loginFields" class="hidden">
+   <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password">
+   <label for="loginPin">6-digit PIN</label><input id="loginPin" type="password" inputmode="numeric" maxlength="6" placeholder="Your PIN">
+  </div>
+  <button id="unlockBtn" class="primary">Set up secure tracker</button>
+  <div id="lockMsg"></div>
+  <p style="font-size:11px;margin-bottom:0">Keep your password and PIN safe. If both are lost, encrypted data cannot be recovered. Use the backup feature after unlocking.</p>
+ </div>
+</div>
+<header>
+ <div class="wrap">
+  <div class="top"><div class="brand">My Expense Tracker</div><span class="tag">PRIVATE · ENCRYPTED</span></div>
+  <div class="monthrow"><span>Monthly overview</span><input id="month" type="month"></div>
+  <div class="cards">
+   <div class="metric"><small>Income this month</small><strong id="incomeTotal" class="income">₹0</strong></div>
+   <div class="metric"><small>Expenses this month</small><strong id="expenseTotal" class="expense">₹0</strong></div>
+   <div class="metric balance"><small>Net this month</small><strong id="monthNet">₹0</strong></div>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="layout">
+  <section class="section">
+   <h2>Add a transaction</h2>
+   <div class="tabs"><button id="expenseTab" class="active" type="button">Expense</button><button id="incomeTab" type="button">Income</button></div>
+   <form id="entryForm">
+    <label for="amount">Amount (₹)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 250" required>
+    <div class="grid2"><div><label for="category">Category</label><select id="category"></select></div><div><label for="date">Date</label><input id="date" type="date" required></div></div>
+    <label for="accountSelect">Paid into / paid from account</label><select id="accountSelect" required></select>
+    <label for="note">Note (optional)</label><input id="note" maxlength="80" placeholder="e.g. Groceries, salary">
+    <button class="primary" type="submit">Save transaction</button>
+   </form>
+  </section>
+  <section class="section">
+   <h2>Cash & bank balances</h2>
+   <p class="muted" style="margin-top:-5px">Add the amount you currently have in each account. New income and expenses update the balance automatically.</p>
+   <div id="accountsList"></div>
+   <form id="accountForm">
+    <label for="accountName">Account name</label><input id="accountName" maxlength="35" placeholder="e.g. Cash in Hand, SBI Savings" required>
+    <div class="grid2">
+     <div><label for="accountType">Account type</label><select id="accountType"><option value="Cash">Cash</option><option value="Bank">Bank</option><option value="Other">Other</option></select></div>
+     <div><label for="openingBalance">Current balance (₹)</label><input id="openingBalance" type="number" min="0" step="0.01" placeholder="e.g. 5000" required></div>
+    </div>
+    <button class="primary" type="submit">Add account</button>
+   </form>
+   <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;gap:10px"><b style="font-size:13px">Total available balance</b><b id="allBalance" class="income">₹0</b></div>
+  </section>
+  <section class="section">
+   <h2>Expense by category</h2><div id="categoryReport"><div class="empty">No expenses for this month yet.</div></div>
+  </section>
+  <section class="section">
+   <div class="toolbar"><h2>Transactions</h2><span id="txCount" class="muted">0 entries</span></div>
+   <div id="transactions"><div class="empty">Your transactions will appear here.</div></div>
+  </section>
+  <section class="section full">
+   <h2>Backup & security</h2>
+   <p class="muted" style="line-height:1.5;margin-top:-4px">Your records are encrypted in this browser on this device. No bank connection, SMS access, or cloud sync. Download a backup regularly and keep it somewhere private.</p>
+   <div class="actions"><button class="secondary" id="exportCsv" type="button">Export CSV</button><button class="secondary" id="backup" type="button">Encrypted backup</button><button class="secondary" id="restoreBtn" type="button">Restore backup</button><button class="secondary" id="lockNow" type="button">Lock now</button><input id="restoreFile" class="hidden" type="file" accept="application/json"></div>
+   <p class="muted" style="margin-bottom:0">Changing or clearing browser data may remove the encrypted vault. The backup file is also encrypted and requires your password to restore.</p>
+  </section>
+ </div>
+</main>
+<footer>Personal finance tracker · INR · No bank or payment service connection</footer>
+<script>
+(()=> {
+'use strict';
+const META='myExpenseTracker_secure_meta_v2', VAULT='myExpenseTracker_secure_vault_v2';
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(),dec=new TextDecoder();
+let data={accounts:[],transactions:[]},key=null,kind='expense',unlocked=false;
+const expenseCats=['Food','Travel','Shopping','Bills & Utilities','Rent','Health','Entertainment','Education','Personal Care','Other'];
+const incomeCats=['Salary','Business','Freelance','Interest','Gift','Other'];
+const now=new Date(),pad=n=>String(n).padStart(2,'0'),today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+$('month').value=`${now.getFullYear()}-${pad(now.getMonth()+1)}`;$('date').value=today;
+const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n||0);
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const random=n=>crypto.getRandomValues(new Uint8Array(n));
+async function derive(password,salt){const material=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function hashPin(pin,salt){const material=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:180000,hash:'SHA-256'},material,256));}
+async function encryptPayload(obj,k){const iv=random(12),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(obj)));return {iv:b64(iv),cipher:b64(cipher)};}
+async function decryptPayload(v,k){const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv)},k,unb64(v.cipher));return JSON.parse(dec.decode(plain));}
+function msg(t){$('lockMsg').textContent=t;}
+function showSetup(){ $('lockTitle').textContent='Set up your private tracker';$('lockDesc').textContent='Create a password and a 6-digit PIN. Your finance records will be encrypted on this device.';$('setupFields').classList.remove('hidden');$('loginFields').classList.add('hidden');$('unlockBtn').textContent='Create secure tracker';$('lockScreen').classList.remove('hidden');}
+function showLogin(){ $('lockTitle').textContent='Unlock your tracker';$('lockDesc').textContent='Enter your password and PIN to decrypt your personal finance data.';$('setupFields').classList.add('hidden');$('loginFields').classList.remove('hidden');$('unlockBtn').textContent='Unlock';$('lockScreen').classList.remove('hidden');}
+async function setup(){const p=$('newPassword').value,p2=$('confirmPassword').value,pin=$('newPin').value,pin2=$('confirmPin').value;if(p.length<8)return msg('Password must be at least 8 characters.');if(p!==p2)return msg('Passwords do not match.');if(!/^\d{6}$/.test(pin))return msg('PIN must contain exactly 6 digits.');if(pin!==pin2)return msg('PINs do not match.');try{const salt=random(16),pinSalt=random(16);key=await derive(p,salt);const pinDigest=await hashPin(pin,pinSalt);const initial={accounts:[{id:'cash-main',name:'Cash in Hand',type:'Cash',opening:0},{id:'bank-main',name:'Bank Account',type:'Bank',opening:0}],transactions:[]};const vault=await encryptPayload(initial,key);localStorage.setItem(META,JSON.stringify({salt:b64(salt),pinSalt:b64(pinSalt),pinHash:b64(pinDigest)}));localStorage.setItem(VAULT,JSON.stringify(vault));data=initial;unlock();}catch(e){msg('Secure storage is unavailable in this browser. Please open this file in Safari and try again.');}}
+async function login(){const p=$('loginPassword').value,pin=$('loginPin').value;if(!/^\d{6}$/.test(pin))return msg('Enter your 6-digit PIN.');try{const meta=JSON.parse(localStorage.getItem(META));const digest=await hashPin(pin,unb64(meta.pinSalt));if(b64(digest)!==meta.pinHash)return msg('Incorrect password or PIN.');key=await derive(p,unb64(meta.salt));data=await decryptPayload(JSON.parse(localStorage.getItem(VAULT)),key);unlock();}catch(e){key=null;msg('Could not unlock. Check your password and PIN.');}}
+async function persist(){const vault=await encryptPayload(data,key);localStorage.setItem(VAULT,JSON.stringify(vault));}
+function unlock(){unlocked=true;$('lockScreen').classList.add('hidden');$('loginPassword').value='';$('loginPin').value='';setKind('expense');render();}
+function lock(){unlocked=false;key=null;data={accounts:[],transactions:[]};$('lockScreen').classList.remove('hidden');showLogin();}
+$('unlockBtn').onclick=()=>localStorage.getItem(META)?login():setup();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+if(!window.crypto||!crypto.subtle){msg('This browser does not support the encryption required by this app. Open in a recent Safari version.');$('unlockBtn').disabled=true;}
+if(localStorage.getItem(META))showLogin();else showSetup();
+function setKind(k){kind=k;$('expenseTab').classList.toggle('active',k==='expense');$('incomeTab').classList.toggle('active',k==='income');$('category').innerHTML=(k==='expense'?expenseCats:incomeCats).map(c=>`<option>${c}</option>`).join('');}
+$('expenseTab').onclick=()=>setKind('expense');$('incomeTab').onclick=()=>setKind('income');
+function balance(a){return Number(a.opening||0)+data.transactions.filter(t=>t.accountId===a.id).reduce((s,t)=>s+(t.type==='income'?t.amount:-t.amount),0);}
+function render(){if(!unlocked)return;const month=$('month').value,mi=data.transactions.filter(t=>t.date&&t.date.slice(0,7)===month),inc=mi.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0),exp=mi.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);$('incomeTotal').textContent=money(inc);$('expenseTotal').textContent=money(exp);$('monthNet').textContent=money(inc-exp);$('monthNet').className=inc-exp>=0?'income':'expense';
+const groups={};mi.filter(t=>t.type==='expense').forEach(t=>groups[t.category]=(groups[t.category]||0)+t.amount);const sorted=Object.entries(groups).sort((a,b)=>b[1]-a[1]);$('categoryReport').innerHTML=sorted.length?sorted.map(([n,v])=>`<div class="barrow"><div class="barhead"><span>${esc(n)}</span><b>${money(v)}</b></div><div class="track"><div class="fill" style="width:${exp?Math.max(2,v/exp*100):0}%"></div></div></div>`).join(''):'<div class="empty">No expenses for this month yet.</div>';
+const accounts=data.accounts;$('accountSelect').innerHTML=accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)} · ${money(balance(a))}</option>`).join('');$('accountsList').innerHTML=accounts.length?accounts.map(a=>`<div class="account"><div style="min-width:0;flex:1"><b>${esc(a.name)}</b><small>${esc(a.type)} · Opening ${money(a.opening)}</small></div><b class="${balance(a)>=0?'income':'expense'}">${money(balance(a))}</b><button class="secondary" type="button" data-edit-account="${esc(a.id)}">Edit</button></div>`).join(''):'<div class="empty">Add a cash or bank account.</div>';$('allBalance').textContent=money(accounts.reduce((s,a)=>s+balance(a),0));
+const tx=[...mi].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);$('txCount').textContent=`${tx.length} ${tx.length===1?'entry':'entries'}`;$('transactions').innerHTML=tx.length?tx.map(t=>{const a=accounts.find(a=>a.id===t.accountId);return `<div class="tx"><div class="dot">${t.type==='income'?'＋':'−'}</div><div class="txmain"><b>${esc(t.note||t.category)}</b><small>${esc(t.category)} · ${esc(a?a.name:'Account')} · ${t.date}</small></div><div class="amount ${t.type}">${t.type==='income'?'+':'−'}${money(t.amount)}</div><button class="secondary danger" type="button" data-del="${esc(t.id)}">×</button></div>`}).join(''):'<div class="empty">No transactions for this month.</div>';}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('entryForm').onsubmit=async e=>{e.preventDefault();const amount=Number($('amount').value),accountId=$('accountSelect').value;if(!amount||amount<=0)return alert('Enter a valid amount.');if(!data.accounts.some(a=>a.id===accountId))return alert('Please add/select an account.');data.transactions.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),type:kind,amount,category:$('category').value,date:$('date').value,accountId,note:$('note').value.trim(),created:Date.now()});await persist();$('amount').value='';$('note').value='';render();};
+$('accountsList').onclick=async e=>{const b=e.target.closest('[data-edit-account]');if(!b)return;const a=data.accounts.find(x=>x.id===b.dataset.editAccount);if(!a)return;const value=prompt('Enter the current opening balance for '+a.name+' (₹):',String(a.opening));if(value===null)return;const n=Number(value);if(!Number.isFinite(n)||n<0){alert('Please enter a valid balance.');return;}a.opening=n;await persist();render();};
+$('accountForm').onsubmit=async e=>{e.preventDefault();const name=$('accountName').value.trim(),opening=Number($('openingBalance').value);if(!name||!Number.isFinite(opening)||opening<0)return alert('Enter a valid account name and balance.');if(data.accounts.some(a=>a.name.toLowerCase()===name.toLowerCase()))return alert('An account with this name already exists.');data.accounts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,type:$('accountType').value,opening});await persist();$('accountName').value='';$('openingBalance').value='';render();};
+$('transactions').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(confirm('Delete this transaction? Account balance will be recalculated.')){data.transactions=data.transactions.filter(t=>t.id!==b.dataset.del);await persist();render();}};
+$('month').onchange=render;
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('exportCsv').onclick=()=>{const rows=[['Date','Type','Category','Account','Amount (INR)','Note'],...data.transactions.map(t=>[t.date,t.type,t.category,(data.accounts.find(a=>a.id===t.accountId)||{}).name||'',t.amount,t.note||''])];download('my-expenses.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8;');};
+$('backup').onclick=async()=>{const vault=await encryptPayload(data,key);download('my-expense-encrypted-backup.json',JSON.stringify({app:'My Expense Tracker',version:2,salt:JSON.parse(localStorage.getItem(META)).salt,vault},null,2),'application/json');};
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(obj.version!==2||!obj.vault||!obj.salt)throw Error();const backupPassword=prompt('Enter the password used when this backup was created:');if(backupPassword===null)return;const restored=await decryptPayload(obj.vault,await derive(backupPassword,unb64(obj.salt)));data=restored;await persist();render();alert('Backup restored.');}catch(err){alert('Backup could not be restored. It may be invalid or use a different password.');}finally{$('restoreFile').value='';}};
+$('lockNow').onclick=lock;
+})();
+</script>
+</body>
+</html>
